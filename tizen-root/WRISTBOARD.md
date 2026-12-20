@@ -108,6 +108,28 @@ Use your own stock Tizen 4.0 Gear S3 firmware images (the maintainer used
    `rootfs.img written and verified successfully` and let the watch reboot.
    Wrong or mismatched images can require a stock-AP recovery.
 
+### If `sdb` shows `unauthorized` with no dialog on the watch
+
+A stock Tizen 4.0 rootfs ships Samsung's on-watch authorization popup
+(`com.samsung.sdbd-syspopup`, binary
+`/usr/apps/com.samsung.sdbd-syspopup/bin/sdbd-syspopup`). It never displayed
+on the maintainer's watch after restoring the stock rootfs, so `sdb devices`
+stayed `unauthorized` and no install was possible. The earlier rooted rootfs
+had this popup disabled. Rename the popup binary in the rootfs image before
+flashing (the script mounts the image and does the rename):
+
+```bash
+sudo ./tools/disable_sdbd_popup.sh rootfs.img
+e2fsck -fn rootfs.img
+```
+
+Without the binary, `sdbd` logs `no popup program, authentication disabled`
+and accepts `sdb` connections without asking on the watch. This disables the
+watch-side authorization prompt: only do it on a watch and network you
+control, and rename `sdbd-syspopup.disabled` back to `sdbd-syspopup` if you
+want the stock prompt. It changes `rootfs.img`, so verify and repackage/reflash
+as in steps 2 and 4-5; `/opt/usr` data partitions survive a rootfs reflash.
+
 If you later regenerate the roots, you must re-patch and reflash the rootfs
 again, or `cert-svc` rejects newly signed TPKs with `Invalid certificate chain`.
 A stock, unmodified Gear S3 still rejects these TPKs and needs a valid
@@ -142,5 +164,9 @@ uninstall their old package before installing the new TPK.
   trying to sign. Do not regenerate roots as a shortcut.
 - `IOException on cleanup phase` from `tizen package` is harmless when the TPK
   was produced; `local-ci.sh` checks the resulting package.
+- `sdb devices` stays `unauthorized` and no authorization dialog appears on
+  the watch after a stock rootfs reflash: the stock `com.samsung.sdbd-syspopup`
+  prompt is not working. Rename that binary with `tools/disable_sdbd_popup.sh`
+  before flashing (see section 2), then repackage/reflash the rootfs.
 - Keep TPKs, signing roots/keys/certificates, `.pwd`, firmware images and
   `tizen-root/out/` out of git; `.gitignore` covers these.

@@ -200,6 +200,16 @@ change; a stock watch also needs the patched no-verity ramdisk. Signing
 material and rootfs images must stay out of git. Full instructions are in
 [`../tizen-root/WRISTBOARD.md`](../tizen-root/WRISTBOARD.md).
 
+If `sdb devices` stays `unauthorized` and no authorization dialog appears on
+the watch after flashing a stock rootfs, the stock `com.samsung.sdbd-syspopup`
+prompt is not working (the earlier rooted rootfs had it disabled). Rename the
+popup binary in the rootfs image before flashing with
+`sudo tizen-root/tools/disable_sdbd_popup.sh rootfs.img`; `sdbd` then logs
+`no popup program, authentication disabled` and accepts the host without the
+watch prompt. Only do this on a watch and network you control; rename
+`sdbd-syspopup.disabled` back to `sdbd-syspopup` to restore the stock prompt,
+then repackage and reflash the rootfs as above.
+
 ## Unverified / limitations
 
 The following are covered by host tests and previews but were **not**

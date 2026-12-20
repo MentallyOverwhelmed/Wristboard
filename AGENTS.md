@@ -111,7 +111,11 @@ More detail: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/DEVICE.md`.
 
 - `sdb` is at `~/tools/tizen-sdk/tools/sdb`; the watch is reached over Wi-Fi
   (`sdb connect <ip>:26101`, target `SM-R760`). The watch IP can change; if
-  `sdb devices` is empty, ask the owner to reconnect/charge the watch.
+  `sdb devices` is empty, ask the owner to reconnect/charge the watch. If it
+  stays `unauthorized` with no dialog on the watch after a stock rootfs flash,
+  rename `com.samsung.sdbd-syspopup` in the rootfs before flashing with
+  `tizen-root/tools/disable_sdbd_popup.sh` (details in
+  `tizen-root/WRISTBOARD.md`).
 - Shell runs as `owner` (uid 5001); no root. Do not try to `chmod`/execute
   files from `/tmp` or poke privileged vconf files.
 - Input injection (`input_generator_tool`): tap `touch tap x y 1`, long press
@@ -145,7 +149,10 @@ See `docs/DEVICE.md` for the full checklist and exact commands.
   regenerate roots unless you also re-patch and reflash the rootfs.
 - The full toolkit flow and recovery instructions are in
   `tizen-root/WRISTBOARD.md`; `tizen-root/tools/check_rootfs.py` verifies a
-  patched `rootfs.img` before flashing.
+  patched `rootfs.img` before flashing. If `sdb` stays `unauthorized` without
+  a watch prompt after a stock rootfs flash, `tizen-root/tools/disable_sdbd_popup.sh`
+  disables the stock `com.samsung.sdbd-syspopup` prompt before flashing (opt-in;
+  this weakens watch-side sdb authentication).
 
 ## Git and repository rules
 

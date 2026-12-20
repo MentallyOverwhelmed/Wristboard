@@ -161,7 +161,11 @@ with `Invalid certificate chain`. The vendored MIT toolkit in
 registration/verification, backup, rootfs patch/check and Odin packaging
 scripts; the full flow, current root fingerprints and recovery steps are in
 [`tizen-root/WRISTBOARD.md`](tizen-root/WRISTBOARD.md). Never commit `.pem`,
-`.p12`, `.pwd`, keys, certificates, firmware images or `.tpk` files.
+`.p12`, `.pwd`, keys, certificates, firmware images or `.tpk` files. If `sdb
+devices` stays `unauthorized` with no dialog on the watch after a stock rootfs
+flash, `tizen-root/tools/disable_sdbd_popup.sh` renames the stock
+`com.samsung.sdbd-syspopup` prompt in the rootfs (opt-in; disables the
+on-watch sdb authorization prompt).
 
 ```bash
 ./scripts/build.sh               # cross-compiles core + shells, signs the TPK

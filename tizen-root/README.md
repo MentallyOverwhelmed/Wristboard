@@ -55,6 +55,16 @@ touching the signed kernel.**
    (`tools/patch_rootfs.py`).
 5. **Flash (wireless Odin)** — modified ramdisk first, then modified rootfs;
    Re-Partition / Nand Erase OFF (`tools/make_odin_tar.sh`).
+
+   If `sdb` stays `unauthorized` with no authorization dialog on the watch
+   after flashing a stock rootfs, the stock `com.samsung.sdbd-syspopup` prompt
+   is missing or failing. Patch the rootfs with
+   `sudo tools/disable_sdbd_popup.sh rootfs.img` before flashing; it renames
+   the popup binary so sdbd logs `no popup program, authentication disabled`
+   and accepts sdb hosts without the on-watch prompt. This weakens security:
+   only use it on a watch and network you control, and rename the binary back
+   to restore the stock prompt. Repo-specific notes are in `WRISTBOARD.md`,
+   `WRISTRIX.md` or `WRISTMAP.md`.
 6. **Install your app** — `sdb install your.wgt` → cert-svc now trusts your roots.
 7. **(If HTTPS) fix modern TLS** — load a newer `libnssckbi.so` as an extra NSS
    module so the WebView trusts current roots like ISRG Root X1
@@ -71,6 +81,7 @@ ramdisk-init                 the no-verity init script (replaces /usr/lib/initrd
 tools/ext4_inplace.py        in-place ext4 editor, no debugfs (pip install ext4)
 tools/patch_ramdisk.py       put ramdisk-init into your eng ramdisk.img
 tools/patch_rootfs.py        bake your two roots into your rootfs.img
+tools/disable_sdbd_popup.sh  opt-in: disable stock sdbd authorization popup
 tools/check_rootfs.py        verify a patched rootfs trusts your two roots
 tools/make_roots.sh          generate the two signing roots + legacy p12s + .pwd files
 tools/register_profile.sh    register the Tizen signing profile from ./out
