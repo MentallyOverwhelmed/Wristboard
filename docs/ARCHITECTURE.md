@@ -213,7 +213,7 @@ pushes the newest TPK to `/opt/usr/home/owner/apps_rw/tmp/`, installs with
 
 ## Tests and previews
 
-- `core/tests/test_main.cpp` (615 checks): UTF-8 helpers, emoji tables, layout
+- `core/tests/test_main.cpp` (635 checks): UTF-8 helpers, emoji tables, layout
   geometry and circle containment, dictionaries (suggestions, autocorrect,
   bigrams, Spanish accents), glide decoding/gating, settings round-trip,
   controller typing/autocorrect/editing/shift/backspace repeat, Spanish accent

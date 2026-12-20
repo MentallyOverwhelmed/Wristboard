@@ -102,6 +102,9 @@ Not verified on hardware / known limitations:
 - Arbitrary curved glide paths with a real finger on glass (only straight
   synthetic swipes were injected on the watch).
 - Subjective haptic feel (system vibration calls were confirmed in logs).
+- Shift-cancel fix: host-tested only so far; installing the rebuilt TPK on the
+  watch is blocked until the patched rootfs trusts the regenerated local
+  signing roots (`Invalid certificate chain`).
 
 Known quirk: on this firmware the stock **IME Selector**'s radio button moves to
 Wristboard visually but ISF keeps using Samsung; opening **Wristboard Lab** once
@@ -135,7 +138,7 @@ Requirements: Linux, `g++` (C++17), `pkg-config`, cairo and freetype development
 packages. Pillow (`python3-pil`) is optional for the preview contact sheet.
 
 ```bash
-./scripts/test.sh      # build + run core unit tests (615 checks)
+./scripts/test.sh      # build + run core unit tests (635 checks)
 ./scripts/preview.sh   # render 18 host PNG previews into build/preview/
 ./scripts/local-ci.sh  # syntax + tests + previews + Tizen build + TPK checks
 ```

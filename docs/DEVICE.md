@@ -9,7 +9,7 @@ Where something is still unverified it is marked as such.
 On the development machine:
 
 ```bash
-./scripts/test.sh          # host unit tests (615 checks)
+./scripts/test.sh          # host unit tests (635 checks)
 ./scripts/preview.sh       # 18 PNG previews + contact sheet
 ./scripts/build.sh         # cross build + signed TPK
 ~/tools/tizen-sdk/tools/sdb connect <watch-ip>:26101
@@ -182,6 +182,12 @@ verified on the physical watch or are inherently remote-test limitations:
   how the vibration feels on the wrist cannot be checked remotely.
 - The stock **IME Selector** still does not activate Wristboard; use
   Wristboard Lab to switch.
+- **Reinstall blocked by signing roots**: the local `wristrix-tizen` roots
+  were regenerated after `/tmp/opencode` was wiped, so the patched watch
+  rootfs (which trusts only the previous roots) rejects new TPKs with
+  `Invalid certificate chain`. The Shift-cancel fix is therefore verified by
+  host tests only until the rootfs is re-patched/reflashed with the new roots.
+  The last installed build on the watch remains functional.
 
 No temporary helper apps remain installed on the watch; only the Wristboard
 TPK and the existing apps are present.

@@ -25,13 +25,13 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
   the full toolbar; typing restores suggestions.
 - Key preview popups, long-press accent/symbol popups, haptics, glide trail,
   toasts, language and settings overlays, password-mode suppression.
-- Host test suite (615 checks), 18-state PNG preview generator with contact
+- Host test suite (635 checks), 18-state PNG preview generator with contact
   sheet, Tizen cross-build script, sdb install script and local CI with TPK
   content/secret checks.
 - Documentation: `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`,
   `docs/DESIGN.md`, `docs/DEVICE.md`, and device screenshots.
 
-### Fixed (found during device testing)
+### Fixed (found on hardware / validation)
 
 - **IME word replacement race**: using forwarded BackSpace key events
   together with `ime_commit_string` could reorder deletes after commits
@@ -42,6 +42,15 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
   surrounding text, seeds the editor buffer and calls
   `KeyboardController::external_text_changed()` so suggestions and
   auto-capitalization refresh. Verified in Wristrix (`H` → `ha`, `hay`).
+- **Shift could not cancel initial auto-capitalization**: at an empty field
+  or sentence start the Shift key rendered as active, but the first tap
+  switched to explicit shift-on (still uppercase) because auto-capitalization
+  and the manual Shift state were conflated. Shift now has distinct Auto /
+  Off / On / Caps states: the first tap cancels auto-capitalization to
+  lowercase, the next tap enables one-shot uppercase, and double-tap still
+  enters Caps Lock. Covered by host unit tests (635 checks); device
+  reinstallation was blocked by the regenerated local signing roots not
+  matching the patched watch rootfs.
 
 ### Verified on the watch
 
@@ -71,3 +80,6 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
 - Subjective haptic feel (system calls confirmed in logs only).
 - The stock IME Selector does not switch the active IME on this firmware;
   opening Wristboard Lab is required.
+- The Shift-cancel fix is host-tested only so far: after the local signing
+  roots were regenerated, the watch rootfs must be re-patched/reflashed with
+  the new roots before a freshly built TPK can be installed again.

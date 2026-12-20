@@ -140,7 +140,9 @@ class KeyboardController {
   const GlideDecoder& glide_decoder() const;
 
  private:
-  enum class ShiftState { Off, On, Caps };
+  // Auto means "derive capitalization from the sentence context"; Off is an
+  // explicit lowercase override, On is one-shot uppercase and Caps is lock.
+  enum class ShiftState { Auto, Off, On, Caps };
 
   struct WordInfo {
     std::string word;
@@ -193,7 +195,7 @@ class KeyboardController {
   ReturnKey return_key_ = ReturnKey::Default;
   InputMode input_mode_ = InputMode::Text;
   bool password_mode_ = false;
-  ShiftState shift_ = ShiftState::Off;
+  ShiftState shift_ = ShiftState::Auto;
   int emoji_category_ = 0;
   Overlay overlay_ = Overlay::None;
 
@@ -222,6 +224,7 @@ class KeyboardController {
   int suggestion_press_ = -1;
   double last_space_ms_ = -10000.0;
   double last_shift_ms_ = -10000.0;
+  bool last_shift_canceled_auto_ = false;
 
   // Feedback.
   bool haptic_pending_ = false;

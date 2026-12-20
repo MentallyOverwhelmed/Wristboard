@@ -147,12 +147,15 @@ void KeyboardController::after_change() {
 
 bool KeyboardController::shift_effective() const {
   if (page_ != Page::Letters) return false;
-  if (shift_ != ShiftState::Off) return true;
+  if (shift_ == ShiftState::On || shift_ == ShiftState::Caps) return true;
+  if (shift_ == ShiftState::Off) return false;
   if (password_mode_ || !editor_) return false;
   return at_sentence_start(editor_->text_before_cursor());
 }
 
-bool KeyboardController::shift_held() const { return shift_ != ShiftState::Off; }
+bool KeyboardController::shift_held() const {
+  return shift_ == ShiftState::On || shift_ == ShiftState::Caps;
+}
 
 bool KeyboardController::at_sentence_start(const std::string& text) const {
   auto cps = utf8_codepoints(text);
@@ -285,6 +288,7 @@ void KeyboardController::set_language(Language language) {
   settings_.language = language;
   settings_dirty_ = true;
   last_shift_ms_ = -10000.0;
+  last_shift_canceled_auto_ = false;
   after_change();
 }
 
@@ -331,8 +335,9 @@ void KeyboardController::reset_context() {
   space_long_fired_ = false;
   backspace_repeat_ = false;
   suggestion_press_ = -1;
-  shift_ = ShiftState::Off;
+  shift_ = ShiftState::Auto;
   last_shift_ms_ = -10000.0;
+  last_shift_canceled_auto_ = false;
   last_space_ms_ = -10000.0;
   toast_text_.clear();
   toast_until_ms_ = 0.0;
@@ -460,6 +465,7 @@ void KeyboardController::touch_down(double x, double y, double t_ms) {
   Key* k = key_at(x, y);
   if (!k) return;
   KeyKind kind = k->kind;
+  if (kind != KeyKind::Shift) last_shift_canceled_auto_ = false;
   active_key_ = *k;
   has_active_key_ = true;
   active_id_ = k->id;
@@ -731,7 +737,8 @@ void KeyboardController::commit_letter(const Key& k, bool alt_mode, int alt_inde
     if (alt_index - 1 < (int)alts.size()) text = alts[alt_index - 1];
   }
   commit_text(text);
-  if (shift_ == ShiftState::On) shift_ = ShiftState::Off;
+  if (shift_ != ShiftState::Caps) shift_ = ShiftState::Auto;
+  last_shift_canceled_auto_ = false;
   last_space_ms_ = -10000.0;
   after_change();
 }
@@ -842,7 +849,8 @@ void KeyboardController::apply_suggestion(int index) {
     editor_->commit(out);
     editor_->commit(" ");
   }
-  if (shift_ == ShiftState::On) shift_ = ShiftState::Off;
+  if (shift_ != ShiftState::Caps) shift_ = ShiftState::Auto;
+  last_shift_canceled_auto_ = false;
   last_space_ms_ = -10000.0;
   pulse(10);
   after_change();
@@ -872,7 +880,8 @@ void KeyboardController::finish_glide() {
   editor_->commit(out);
   editor_->commit(" ");
   if (!password_mode_ && !prev.word.empty()) dict_mut().learn_bigram(prev.word, utf8_lower(out));
-  if (shift_ == ShiftState::On) shift_ = ShiftState::Off;
+  if (shift_ != ShiftState::Caps) shift_ = ShiftState::Auto;
+  last_shift_canceled_auto_ = false;
   pulse(12);
   last_space_ms_ = -10000.0;
   after_change();
@@ -882,19 +891,31 @@ void KeyboardController::commit_action() {
   if (!editor_) return;
   if (page_ == Page::Letters) maybe_autocorrect_word(false);
   editor_->send_enter();
-  if (shift_ == ShiftState::On) shift_ = ShiftState::Off;
+  if (shift_ != ShiftState::Caps) shift_ = ShiftState::Auto;
+  last_shift_canceled_auto_ = false;
   last_space_ms_ = -10000.0;
   after_change();
 }
 
 void KeyboardController::handle_shift_tap() {
   double t = last_t_ms_;
-  if (shift_ == ShiftState::On && (t - last_shift_ms_) <= 340.0) {
+  bool quick = (t - last_shift_ms_) <= 340.0;
+  bool canceled_auto = last_shift_canceled_auto_;
+  last_shift_canceled_auto_ = false;
+  if (shift_ == ShiftState::Caps) {
+    shift_ = ShiftState::Auto;
+  } else if (shift_ == ShiftState::On) {
+    shift_ = quick ? ShiftState::Caps : ShiftState::Off;
+  } else if (shift_ == ShiftState::Off && quick && canceled_auto) {
+    // Double-tapping Shift from the auto-capitalized state still enters caps.
     shift_ = ShiftState::Caps;
-  } else if (shift_ == ShiftState::Caps) {
+  } else if (shift_ == ShiftState::Auto && shift_effective()) {
+    // Auto-capitalization is visually on at a sentence start: the first tap
+    // must cancel it and type lowercase, not set an explicit shift-on state.
     shift_ = ShiftState::Off;
+    last_shift_canceled_auto_ = true;
   } else {
-    shift_ = (shift_ == ShiftState::On) ? ShiftState::Off : ShiftState::On;
+    shift_ = ShiftState::On;
   }
   last_shift_ms_ = t;
   pulse(9);

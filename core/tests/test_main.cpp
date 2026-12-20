@@ -547,6 +547,53 @@ void test_controller_editing() {
   CHECK_STR(a.label, "A");
 }
 
+void test_controller_shift_cancel_auto() {
+  std::printf("[controller: shift cancels initial auto-capitalization]\n");
+  BufferEditor ed;
+  KeyboardController kb;
+  kb.set_editor(&ed);
+  kb.reset_context();
+  CHECK(kb.shift_effective());
+  CHECK_STR(copy_key(kb, KeyKind::Letter, "a").label, "A");
+  double t = 100.0;
+  tap_kind(kb, KeyKind::Shift, t);
+  CHECK(!kb.shift_effective());
+  CHECK(!kb.caps_lock());
+  CHECK_STR(copy_key(kb, KeyKind::Letter, "a").label, "a");
+  t += 500.0;
+  tap_kind(kb, KeyKind::Letter, t, "a");
+  CHECK_STR(ed.text, "a");
+  CHECK(!kb.shift_effective());
+  // Switching shift on again after the cancel gives one uppercase letter.
+  t += 80.0;
+  tap_kind(kb, KeyKind::Shift, t);
+  CHECK(kb.shift_effective());
+  CHECK(!kb.caps_lock());
+  CHECK_STR(copy_key(kb, KeyKind::Letter, "b").label, "B");
+  t += 80.0;
+  tap_kind(kb, KeyKind::Letter, t, "b");
+  CHECK_STR(ed.text, "aB");
+  CHECK(!kb.shift_effective());
+  // Auto-capitalization returns at a new sentence; double-tap still locks caps.
+  ed.text = "hola. ";
+  kb.reset_context();
+  CHECK(kb.shift_effective());
+  t = 400.0;
+  tap_kind(kb, KeyKind::Shift, t);
+  CHECK(!kb.shift_effective());
+  t += 100.0;
+  tap_kind(kb, KeyKind::Shift, t);
+  CHECK(kb.caps_lock());
+  CHECK(kb.shift_effective());
+  tap_kind(kb, KeyKind::Letter, t + 80.0, "c");
+  tap_kind(kb, KeyKind::Letter, t + 160.0, "d");
+  CHECK_STR(ed.text, "hola. CD");
+  CHECK(kb.caps_lock());
+  tap_kind(kb, KeyKind::Shift, t + 500.0);
+  CHECK(!kb.caps_lock());
+  CHECK(!kb.shift_effective());
+}
+
 void test_controller_spanish_accents() {
   std::printf("[controller: Spanish + long-press accents]\n");
   BufferEditor ed;
@@ -1040,6 +1087,7 @@ int main() {
   test_settings_serialization();
   test_controller_typing_autocorrect();
   test_controller_editing();
+  test_controller_shift_cancel_auto();
   test_controller_spanish_accents();
   test_controller_pages();
   test_toolbar_visibility();
