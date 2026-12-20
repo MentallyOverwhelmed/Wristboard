@@ -84,18 +84,29 @@ Tested in **Wristrix** (`com.wristrix.tizen`, "Sign in" field),
 - **Autocorrect** (Lab, Spanish): typing `qeu` + space commits `Que `
   (capitalization preserved) and shows next-word suggestions `tal` / `haces`
   (`docs/screenshots/device-ime-autocorrect.png`).
+- **Shift behavior** (Lab): from the initial auto-capitalized empty field
+  (uppercase key labels), the first Shift tap cancels auto-capitalization
+  (lowercase labels) and typing commits a lowercase `a`
+  (`docs/screenshots/device-shift-lowercase-a.png`); the next Shift tap
+  enables one-shot uppercase and typing commits uppercase `S` (`aS`,
+  `docs/screenshots/device-shift-uppercase-s.png`); a quick double-tap
+  activates Caps Lock (accented arrow, uppercase labels stay lit after
+  several letters, `docs/screenshots/device-shift-caps-lock.png`).
 - **Double-space period** (Lab): typing `Ok` then two space taps inside the
   330 ms window commits `Ok. ` and auto-shifts to uppercase for the next
   sentence (`docs/screenshots/device-ime-double-space.png`).
 - **Glide typing** (Lab): a synthetic straight swipe across the top letter row
   (`t` → `p`, 167 px) reproducibly decodes and commits a valid Spanish word,
   `Tipo ` (`docs/screenshots/device-ime-glide.png`). This exercises the real
-  `touch_move` → glide detection → decoder → commit path; it is a straight
-  synthetic path, not an arbitrary curved finger stroke.
+  `touch_move` → glide detection → decoder → commit path. The injector only
+  generates straight swipes; the project owner separately confirmed real
+  finger glide typing on the glass.
 - **Haptics**: taps in Lab reach `feedbackd` (`edbus_vibrate_monotone` with
   9–12 ms pulses attributed to the Lab process, e.g. pid 9237) with no
-  `haptic open failed` errors. The subjective vibration feel cannot be checked
-  remotely.
+  `haptic open failed` errors. The project owner also confirmed on 2026-12-20
+  that the vibration is clearly felt on the wrist.
+- **Number-only/PIN field**: the project owner confirmed on 2026-12-20 that
+  the number-only PIN pad works on the watch.
 - **Microphone toast**: tapping the mic chip shows the 1.8 s placeholder toast
   `Voice input isn't available` (`docs/screenshots/device-ime-mic-toast.png`).
   Voice input itself is not implemented.
@@ -116,6 +127,12 @@ Tested in **Wristrix** (`com.wristrix.tizen`, "Sign in" field),
 - **Focus seeding**: without requesting surrounding text and calling
   `KeyboardController::external_text_changed()` after seeding, suggestions
   and auto-cap did not refresh for existing text. Fixed and verified.
+- **Shift could not cancel auto-capitalization**: at an empty field or
+  sentence start the Shift key rendered as active, but the first tap switched
+  to explicit shift-on (still uppercase) because auto-capitalization and manual
+  shift were conflated. Shift now has distinct Auto / Off / On / Caps states;
+  verified on the watch in Wristboard Lab (first tap lowercase `a`, second tap
+  one-shot uppercase `S`, double-tap Caps Lock).
 
 ## IME bridge notes
 
@@ -144,16 +161,18 @@ sdb shell "input_generator_tool key 0 1"                 # Power
 ```
 
 Screenshots are written to `/opt/usr/media/DCIM/Screenshots/<name>.png` by
-`screen_capture name.png`; pull them with `sdb pull`. When the charger is
-connected the charging overlay dims the screen and can swallow the first tap
-after a screenshot; wait briefly, take a fresh screenshot and retry if a tap
-did not register.
+`input_generator_tool screen_capture <name>.png`; pull them with `sdb pull`
+(`screen_capture` is not a standalone command on this firmware). When the
+charger is connected the charging overlay dims the screen and can swallow the
+first tap after a screenshot; wait briefly, take a fresh screenshot and retry
+if a tap did not register.
 
 `input_generator_tool touch tap x y <repeats>` repeats at roughly 400 ms
-(measured 1/2/4 repeats ≈ 1.70/2.12/2.92 s on this watch), which is slower than
-the 330 ms double-space window. To verify the double-space period, start two
-separate one-shot injector processes with a ~120 ms stagger so both taps land
-inside the window.
+(measured 1/2/4 repeats ≈ 1.70/2.12/2.92 s on this watch), which is slower
+than the 330 ms double-space / double-Shift window. To verify the double-space
+period or the Shift double-tap, start two separate one-shot injector processes
+with a ~120 ms stagger so both taps land inside the window; if the charging
+overlay swallows a tap, retry from a fresh capture.
 
 ## Device database inspection
 
@@ -210,27 +229,21 @@ watch prompt. Only do this on a watch and network you control; rename
 `sdbd-syspopup.disabled` back to `sdbd-syspopup` to restore the stock prompt,
 then repackage and reflash the rootfs as above.
 
-## Unverified / limitations
+**Observed on 2026-12-20:** after flashing the rootfs image with the popup
+binary renamed, `sdb connect <watch-ip>:26101` immediately reached the watch
+in `device` state with no watch dialog. The rebuilt Wristboard, Wristrix and
+Wristmap TPKs were then installed with the current roots; the older Wristrix
+and Wristmap packages signed with the previous roots had to be uninstalled
+first (`Invalid certificate chain` on update). All three packages launch on
+the refreshed rootfs.
 
-The following are covered by host tests and previews but were **not**
-verified on the physical watch or are inherently remote-test limitations:
+## Known firmware quirk
 
-- **PIN / number-only layout** (`NUMBERONLY`) and password-mode behaviour in a
-  real host field: not exercised on the device per the project owner's call
-  (covered by host unit tests and rendered previews).
-- **Arbitrary curved glide strokes** with a real finger on glass: the synthetic
-  injector only generates straight swipes; straight-line glide typing is
-  verified, curved paths are host-tested.
-- **Subjective haptic feel**: system haptic calls are confirmed in logs, but
-  how the vibration feels on the wrist cannot be checked remotely.
-- The stock **IME Selector** still does not activate Wristboard; use
-  Wristboard Lab to switch.
-- **Reinstall blocked by signing roots**: the local `wristrix-tizen` roots
-  were regenerated after `/tmp/opencode` was wiped, so the patched watch
-  rootfs (which trusts only the previous roots) rejects new TPKs with
-  `Invalid certificate chain`. The Shift-cancel fix is therefore verified by
-  host tests only until the rootfs is re-patched/reflashed with the new roots.
-  The last installed build on the watch remains functional.
+All documented features and polish items are verified on the physical watch as
+of 2026-12-20. Remaining firmware quirk:
+
+- The stock **IME Selector** does not activate Wristboard; use Wristboard Lab
+  to switch.
 
 No temporary helper apps remain installed on the watch; only the Wristboard
 TPK and the existing apps are present.

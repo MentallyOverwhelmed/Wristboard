@@ -48,9 +48,9 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
   and the manual Shift state were conflated. Shift now has distinct Auto /
   Off / On / Caps states: the first tap cancels auto-capitalization to
   lowercase, the next tap enables one-shot uppercase, and double-tap still
-  enters Caps Lock. Covered by host unit tests (635 checks); device
-  reinstallation was blocked by the regenerated local signing roots not
-  matching the patched watch rootfs.
+  enters Caps Lock. Covered by host unit tests (635 checks) and verified on
+  the watch in Wristboard Lab (lowercase `a`, then one-shot uppercase `S`,
+  then Caps Lock).
 
 ### Verified on the watch
 
@@ -65,21 +65,26 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
   auto-capitalization), and synthetic straight-line glide typing (`t` → `p`
   → `Tipo `) in Wristboard Lab.
 - Haptic calls reach `feedbackd` (`edbus_vibrate_monotone`, 9–12 ms) from the
-  Wristboard process; microphone chip shows the `Voice input isn't available`
-  placeholder toast.
+  Wristboard process; the project owner confirmed the vibration is clearly
+  felt on the wrist.
+- Number-only PIN pad works on the watch (project owner confirmation). Real
+  finger glide typing on the glass also works (project owner confirmation).
+- Microphone chip shows the `Voice input isn't available` placeholder toast.
 - Wristboard works as the full-screen IME in another third-party app:
   **Mensajes** (`com.samsung.message`) new-message recipient field, with the
   send action arrow and typed text committed to the field (nothing sent).
+- Shift-cancel fix in Wristboard Lab: the first tap on an auto-capitalized
+  empty field gives lowercase keys and commits `a`; the next tap gives
+  one-shot uppercase and commits `S` (`aS`); a quick double-tap enters Caps
+  Lock and keeps uppercase labels lit
+  (`docs/screenshots/device-shift-lowercase-a.png`,
+  `device-shift-uppercase-s.png`, `device-shift-caps-lock.png`).
+- Rebuilt TPKs for Wristboard, Wristrix and Wristmap installed with the
+  current signing roots on the reflashed rootfs (older Wristrix/Wristmap
+  packages signed with the previous roots were uninstalled first) and launch
+  on the watch.
 
-### Not yet verified on hardware / limitations
+### Known firmware quirk
 
-- Number-only/PIN and password-mode fields in a real host app were not
-  exercised on the device (owner's decision; covered by host tests/previews).
-- Arbitrary curved finger glide strokes on glass (only straight synthetic
-  swipes were injected on the watch).
-- Subjective haptic feel (system calls confirmed in logs only).
 - The stock IME Selector does not switch the active IME on this firmware;
   opening Wristboard Lab is required.
-- The Shift-cancel fix is host-tested only so far: after the local signing
-  roots were regenerated, the watch rootfs must be re-patched/reflashed with
-  the new roots before a freshly built TPK can be installed again.

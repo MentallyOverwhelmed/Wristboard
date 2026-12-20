@@ -129,6 +129,9 @@ watch-side authorization prompt: only do it on a watch and network you
 control, and rename `sdbd-syspopup.disabled` back to `sdbd-syspopup` if you
 want the stock prompt. It changes `rootfs.img`, so verify and repackage/reflash
 as in steps 2 and 4-5; `/opt/usr` data partitions survive a rootfs reflash.
+Observed on the maintainer's Gear S3 on 2026-12-20: after flashing this image,
+`sdb connect <watch-ip>:26101` reached `device` state immediately with no watch
+dialog, and the rebuilt Wristboard TPK installed and launched.
 
 If you later regenerate the roots, you must re-patch and reflash the rootfs
 again, or `cert-svc` rejects newly signed TPKs with `Invalid certificate chain`.

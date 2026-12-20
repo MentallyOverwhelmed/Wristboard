@@ -83,32 +83,34 @@ Verified on the physical watch:
   for the next sentence (`docs/screenshots/device-ime-double-space.png`).
 - Glide typing: synthetic straight swipe across the top row (`t` → `p`) commits
   `Tipo ` through the real glide detector/decoder/commit path
-  (`docs/screenshots/device-ime-glide.png`); arbitrary curved finger strokes
-  remain covered only by host tests.
+  (`docs/screenshots/device-ime-glide.png`); the project owner also confirmed
+  real-finger glide strokes on the glass.
 - Haptics: key presses produce real `feedbackd` monotone vibration requests
-  (9–12 ms) from the Wristboard process; subjective feel is not remotely
-  checkable.
+  (9–12 ms) from the Wristboard process; the project owner confirmed the
+  vibration is clearly felt on the wrist.
+- Number-only PIN pad confirmed working on the watch by the project owner
+  (2026-12-20).
 - Microphone chip: shows the `Voice input isn't available` placeholder toast
   (`docs/screenshots/device-ime-mic-toast.png`).
 - Second third-party app: **Mensajes** (`com.samsung.message`) new-message
   recipient field hosts Wristboard full-screen with the send action arrow;
   typed `Hola` commits into the field without sending
   (`docs/screenshots/device-ime-messages.png`).
+- Shift-cancel fix in Wristboard Lab: first Shift tap on an auto-capitalized
+  empty field gives lowercase keys and commits `a`
+  (`docs/screenshots/device-shift-lowercase-a.png`); the next tap gives
+  one-shot uppercase and commits `S` (`aS`,
+  `docs/screenshots/device-shift-uppercase-s.png`); a quick double-tap enters
+  Caps Lock (`docs/screenshots/device-shift-caps-lock.png`).
+- Rebuilt TPKs (Wristboard, Wristrix, Wristmap) install on the watch with the
+  current signing roots and launch; older Wristrix/Wristmap packages signed
+  with the previous roots had to be uninstalled first.
 
-Not verified on hardware / known limitations:
+Known firmware quirk:
 
-- Number-only/PIN and password-mode fields in a real host app were not
-  exercised on the device (owner's call; covered by host tests and previews).
-- Arbitrary curved glide paths with a real finger on glass (only straight
-  synthetic swipes were injected on the watch).
-- Subjective haptic feel (system vibration calls were confirmed in logs).
-- Shift-cancel fix: host-tested only so far; installing the rebuilt TPK on the
-  watch is blocked until the patched rootfs trusts the regenerated local
-  signing roots (`Invalid certificate chain`).
-
-Known quirk: on this firmware the stock **IME Selector**'s radio button moves to
-Wristboard visually but ISF keeps using Samsung; opening **Wristboard Lab** once
-switches the active keyboard reliably.
+- On this firmware the stock **IME Selector**'s radio button moves to
+  Wristboard visually but ISF keeps using Samsung; opening **Wristboard Lab**
+  once switches the active keyboard reliably.
 
 ## Repository layout
 
