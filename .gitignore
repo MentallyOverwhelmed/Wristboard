@@ -11,6 +11,7 @@
 # Signing material, certificates and secrets are never committed
 *.pem
 *.p12
+*.pwd
 *.pfx
 *.key
 *.jks
@@ -18,6 +19,11 @@
 author-signature.xml
 signature*.xml
 profiles.xml
+/tizen-root/out/
+
+# Generated Python caches
+__pycache__/
+*.pyc
 
 # Runtime data / device dumps
 settings.conf

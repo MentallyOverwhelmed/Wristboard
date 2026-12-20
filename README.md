@@ -128,6 +128,7 @@ tizen-app/             Tizen 4.0 wearable project
   res/licenses/        OFL licence texts for the bundled fonts
   shared/res/          Shared app icon
 scripts/               build.sh, test.sh, preview.sh, install.sh, local-ci.sh
+tizen-root/            MIT Gear S3 rooting/signing toolkit + WRISTBOARD.md flow
 docs/                  ARCHITECTURE.md, DESIGN.md, DEVICE.md, screenshots/
 AGENTS.md              Working notes for coding agents
 ```
@@ -148,6 +149,19 @@ packages. Pillow (`python3-pil`) is optional for the preview contact sheet.
 The shell scripts look for a full Tizen 4.0 wearable SDK in
 `$TIZEN_SDK`, `~/tools/tizen-sdk-full` or `~/tools/tizen-sdk`, and use the
 signing profile `wristrix-tizen` (override with `TIZEN_PROFILE`).
+
+The `wristrix-tizen` profile signs with locally generated author and
+distributor roots; the watch runs a custom no-verity ramdisk and a rootfs
+patched to trust those roots. Keep signing material and its `.pwd` files
+outside the repo (on the maintainer host:
+`~/.local/share/wristboard-signing/out`) and back them up; regenerating roots
+requires re-patching/reflashing the watch rootfs or `pkgcmd` rejects new TPKs
+with `Invalid certificate chain`. The vendored MIT toolkit in
+[`tizen-root/`](tizen-root/) contains the root-generation, profile
+registration/verification, backup, rootfs patch/check and Odin packaging
+scripts; the full flow, current root fingerprints and recovery steps are in
+[`tizen-root/WRISTBOARD.md`](tizen-root/WRISTBOARD.md). Never commit `.pem`,
+`.p12`, `.pwd`, keys, certificates, firmware images or `.tpk` files.
 
 ```bash
 ./scripts/build.sh               # cross-compiles core + shells, signs the TPK

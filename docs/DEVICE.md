@@ -167,6 +167,39 @@ sqlite3 /tmp/opencode/ime.db "select * from ime_info;"
 
 Expected: row for `com.wristboard.tizen` with `is_enabled = 1`.
 
+## Signing roots, rootfs patch and recovery
+
+Wristboard's `wristrix-tizen` profile signs with a locally generated author
+root and distributor root exported as legacy PKCS#12 (the Tizen 4.0 CLI cannot
+read AES-encrypted `.p12`). On the maintainer host the signing material lives
+outside every repository at `~/.local/share/wristboard-signing/out` (mode
+`0700`, private files `0600`); it includes `author.p12`/`dist.p12` and their
+`author.pwd`/`dist.pwd` files. Never put it in `/tmp` and never commit it.
+Verify it and keep a private backup outside any git checkout:
+
+```bash
+cd tizen-root
+./tools/check_signing_material.sh
+./tools/backup_signing_material.sh /path/outside/repo/wristboard-signing-$(date +%F).tar.gz
+./tools/register_profile.sh      # only if the SDK profile needs re-registering
+```
+
+The patched watch rootfs currently trusts these roots (2026-12-20):
+
+- author root: `81:BB:DC:66:F0:0D:D7:78:7D:A2:C4:C5:52:AE:7F:4B:E5:DE:51:7F`
+- distributor root: `DA:AC:DC:B6:2A:7F:2F:D3:F4:6C:72:29:4E:E6:82:7A:2D:F6:29:FE`
+
+If the roots are regenerated or the material changes, patch the stock
+`rootfs.img` again (`python3 tools/patch_rootfs.py rootfs.img out/author_root.pem
+out/dist_root.pem`), verify (`python3 tools/check_rootfs.py ...` and
+`e2fsck -fn rootfs.img`), repackage with `tools/make_odin_tar.sh` and reflash
+rootfs via Odin/NetOdin/Thor (AP, Re-Partition OFF, Nand Erase OFF, Auto Reboot
+ON; wait for `rootfs.img written and verified successfully`). The watch already
+runs a custom no-verity ramdisk, so only rootfs needs reflashing after a root
+change; a stock watch also needs the patched no-verity ramdisk. Signing
+material and rootfs images must stay out of git. Full instructions are in
+[`../tizen-root/WRISTBOARD.md`](../tizen-root/WRISTBOARD.md).
+
 ## Unverified / limitations
 
 The following are covered by host tests and previews but were **not**

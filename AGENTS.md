@@ -130,6 +130,23 @@ More detail: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/DEVICE.md`.
 
 See `docs/DEVICE.md` for the full checklist and exact commands.
 
+## Signing roots and watch rootfs
+
+- Signing material lives outside every repository; on this host it is
+  `~/.local/share/wristboard-signing/out` (mode `0700`, private files `0600`).
+  Its `.pwd` files are required by the `wristrix-tizen` profile; back up the
+  whole `out/` directory with `tizen-root/tools/backup_signing_material.sh`
+  and verify with `check_signing_material.sh`. Never commit keys, `.p12`,
+  `.pwd`, certificates, firmware images or `tizen-root/out/`.
+- The patched watch rootfs trusts the current author root
+  (`81:BB:DC:66:F0:0D:D7:78:7D:A2:C4:C5:52:AE:7F:4B:E5:DE:51:7F`) and
+  distributor root
+  (`DA:AC:DC:B6:2A:7F:2F:D3:F4:6C:72:29:4E:E6:82:7A:2D:F6:29:FE`). Do not
+  regenerate roots unless you also re-patch and reflash the rootfs.
+- The full toolkit flow and recovery instructions are in
+  `tizen-root/WRISTBOARD.md`; `tizen-root/tools/check_rootfs.py` verifies a
+  patched `rootfs.img` before flashing.
+
 ## Git and repository rules
 
 - Commit identity: `MentallyOverwhelmed <149969711+MentallyOverwhelmed@users.noreply.github.com>`.

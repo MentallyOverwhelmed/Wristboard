@@ -1,0 +1,45 @@
+#!/bin/bash
+# ---------------------------------------------------------------------------
+# Custom Tizen ramdisk init for the Samsung Gear S3 (SM-R760) that BYPASSES
+# dm-verity by mounting the rootfs partition as a plain ext4 filesystem.
+#
+# This replaces the stock dispatch script at /usr/lib/initrd/init INSIDE an
+# engineering ('eng') ramdisk. The eng ramdisk already ships bash, mount and
+# pivot_root. The ramdisk is NOT signature-checked by secure boot, so a custom
+# ramdisk is allowed; the kernel stays stock.
+#
+# How it works: on normal boot we skip the verity initrd and instead mount the
+# raw rootfs partition (mmcblk0p14) as ext4 read-write. The ext4 driver reads
+# the filesystem size from its superblock and ignores the ~47 MB of verity
+# metadata appended after the ext4 image. Then we mount /opt and the kernel
+# modules, pivot_root, and hand off to systemd.
+#
+# Named boot modes (recovery, download, ...) are left untouched.
+# Verify the partition numbers on YOUR device before using (see README).
+# ---------------------------------------------------------------------------
+
+CAT="/usr/bin/cat"
+GREP="/usr/bin/grep"
+CUT="/usr/bin/cut"
+
+echo "initrd: custom root (plain ext4, no verity)"
+
+cd /
+/bin/mount -t proc none /proc
+/bin/mount -t devtmpfs devtmpfs /dev -o rw,nosuid,mode=755
+
+BOOT_MODE=$("$GREP" -o "bootmode=[^ ]*" /proc/cmdline | "$CUT" -d= -f2)
+
+# keep stock behaviour for named boot modes (recovery / download / ...)
+if [ -n "$BOOT_MODE" ] && [ -e /sbin/${BOOT_MODE}-init ]; then
+    exec /sbin/${BOOT_MODE}-init
+fi
+
+R=/sysroot
+/bin/mount -t ext4 -o rw,noatime /dev/mmcblk0p14 $R                 # rootfs, plain ext4 (verity ignored)
+/bin/mount -t ext4 -o rw,noatime /dev/mmcblk0p12 $R/opt             # system-data
+/bin/mount -t ext4 -o ro,noatime /dev/mmcblk0p10 $R/usr/lib/modules # kernel modules
+
+cd $R
+/usr/sbin/pivot_root . mnt
+exec /sbin/init

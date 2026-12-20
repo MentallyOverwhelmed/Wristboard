@@ -1,0 +1,15 @@
+<!-- EXAMPLE only. patch_rootfs.py inserts your real fingerprints automatically.
+     This shows WHERE they go: the author root in the tizen-developer domain,
+     the distributor root in the tizen-public domain. They must be DIFFERENT
+     roots in DIFFERENT domains - cert-svc rejects a distributor root that is
+     also present in the developer domain. SHA-1 values below are placeholders. -->
+
+<CertificateDomain name="tizen-developer">
+    <FingerprintSHA1>AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD</FingerprintSHA1><!-- your author root -->
+    <!-- ... stock tizen developer roots stay here ... -->
+</CertificateDomain>
+
+<CertificateDomain name="tizen-public">
+    <FingerprintSHA1>11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44</FingerprintSHA1><!-- your distributor root -->
+    <!-- ... stock tizen public roots stay here ... -->
+</CertificateDomain>
