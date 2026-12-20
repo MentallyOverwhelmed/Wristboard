@@ -51,11 +51,23 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
   commits text, accepts suggestions, replaces existing words, deletes single
   and repeated characters, switches to symbols and emoji pages, inserts colour
   emoji, and hides via `ime_request_hide -> 0`.
+- Spanish autocorrect (`qeu` + space → `Que ` with next-word suggestions),
+  double-space period (`Ok` + two fast spaces → `Ok. ` plus next-sentence
+  auto-capitalization), and synthetic straight-line glide typing (`t` → `p`
+  → `Tipo `) in Wristboard Lab.
+- Haptic calls reach `feedbackd` (`edbus_vibrate_monotone`, 9–12 ms) from the
+  Wristboard process; microphone chip shows the `Voice input isn't available`
+  placeholder toast.
+- Wristboard works as the full-screen IME in another third-party app:
+  **Mensajes** (`com.samsung.message`) new-message recipient field, with the
+  send action arrow and typed text committed to the field (nothing sent).
 
-### Not yet verified on hardware
+### Not yet verified on hardware / limitations
 
-- PIN/number-only layout in a real field, continuous finger glide typing,
-  double-space period / autocorrect timing, haptic feel, microphone toast,
-  and behavior in other third-party apps besides Wristrix.
+- Number-only/PIN and password-mode fields in a real host app were not
+  exercised on the device (owner's decision; covered by host tests/previews).
+- Arbitrary curved finger glide strokes on glass (only straight synthetic
+  swipes were injected on the watch).
+- Subjective haptic feel (system calls confirmed in logs only).
 - The stock IME Selector does not switch the active IME on this firmware;
   opening Wristboard Lab is required.

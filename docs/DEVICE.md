@@ -58,7 +58,8 @@ sdb shell "dlogutil -d | grep -E 'Wristboard' | tail -20"
 
 ## Verified on hardware
 
-Tested in **Wristrix** (`com.wristrix.tizen`, "Sign in" field) and in
+Tested in **Wristrix** (`com.wristrix.tizen`, "Sign in" field),
+**Mensajes** (`com.samsung.message`, new-message recipient field) and
 **Wristboard Lab**:
 
 - Full-screen IME appears when the Wristrix field gains focus; logs show
@@ -80,6 +81,29 @@ Tested in **Wristrix** (`com.wristrix.tizen`, "Sign in" field) and in
   and tapping one commits it to the app (`device-ime-emoji.png`).
 - Wristboard Lab: idle, typing with suggestions, chevron → full toolbar,
   emoji page and colour emoji in the preview line.
+- **Autocorrect** (Lab, Spanish): typing `qeu` + space commits `Que `
+  (capitalization preserved) and shows next-word suggestions `tal` / `haces`
+  (`docs/screenshots/device-ime-autocorrect.png`).
+- **Double-space period** (Lab): typing `Ok` then two space taps inside the
+  330 ms window commits `Ok. ` and auto-shifts to uppercase for the next
+  sentence (`docs/screenshots/device-ime-double-space.png`).
+- **Glide typing** (Lab): a synthetic straight swipe across the top letter row
+  (`t` → `p`, 167 px) reproducibly decodes and commits a valid Spanish word,
+  `Tipo ` (`docs/screenshots/device-ime-glide.png`). This exercises the real
+  `touch_move` → glide detection → decoder → commit path; it is a straight
+  synthetic path, not an arbitrary curved finger stroke.
+- **Haptics**: taps in Lab reach `feedbackd` (`edbus_vibrate_monotone` with
+  9–12 ms pulses attributed to the Lab process, e.g. pid 9237) with no
+  `haptic open failed` errors. The subjective vibration feel cannot be checked
+  remotely.
+- **Microphone toast**: tapping the mic chip shows the 1.8 s placeholder toast
+  `Voice input isn't available` (`docs/screenshots/device-ime-mic-toast.png`).
+  Voice input itself is not implemented.
+- **Other third-party app (Mensajes, `com.samsung.message`)**: focusing the
+  recipient field of *Nuevo mensaje* starts Wristboard with
+  `context layout=0 password=0 return_key=6`, shows the blue send-action arrow
+  and commits the typed text `Hola` into the field. Nothing was sent
+  (`docs/screenshots/device-ime-messages.png`).
 
 ### Bugs found and fixed on hardware
 
@@ -125,6 +149,12 @@ connected the charging overlay dims the screen and can swallow the first tap
 after a screenshot; wait briefly, take a fresh screenshot and retry if a tap
 did not register.
 
+`input_generator_tool touch tap x y <repeats>` repeats at roughly 400 ms
+(measured 1/2/4 repeats ≈ 1.70/2.12/2.92 s on this watch), which is slower than
+the 330 ms double-space window. To verify the double-space period, start two
+separate one-shot injector processes with a ~120 ms stagger so both taps land
+inside the window.
+
 ## Device database inspection
 
 The IME database is copied off the device before querying with host `sqlite3`
@@ -140,16 +170,16 @@ Expected: row for `com.wristboard.tizen` with `is_enabled = 1`.
 ## Unverified / limitations
 
 The following are covered by host tests and previews but were **not**
-verified on the physical watch or not yet observed reliably:
+verified on the physical watch or are inherently remote-test limitations:
 
-- **PIN / number-only layout** (`NUMBERONLY`) in a real host field.
-- **Glide typing** with a continuous finger stroke on glass (the synthetic
-  swipe injector cannot produce arbitrary curved paths; the decoder and trail
-  are unit-tested and preview-rendered).
-- **Double-space period** and **autocorrect** timing (the 330 ms double-space
-  window is shorter than the tap-injection latency used during testing), and
-  haptic feel, the microphone placeholder toast, and behavior inside other
-  third-party Tizen apps besides Wristrix.
+- **PIN / number-only layout** (`NUMBERONLY`) and password-mode behaviour in a
+  real host field: not exercised on the device per the project owner's call
+  (covered by host unit tests and rendered previews).
+- **Arbitrary curved glide strokes** with a real finger on glass: the synthetic
+  injector only generates straight swipes; straight-line glide typing is
+  verified, curved paths are host-tested.
+- **Subjective haptic feel**: system haptic calls are confirmed in logs, but
+  how the vibration feels on the wrist cannot be checked remotely.
 - The stock **IME Selector** still does not activate Wristboard; use
   Wristboard Lab to switch.
 

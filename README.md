@@ -77,17 +77,31 @@ Verified on the physical watch:
   (`activate IME: active is now com.wristboard.tizen`).
 - Lab on-device: idle, typing, chevron toggle, emoji picker and colour emoji in
   the preview line.
+- Autocorrect in Spanish: `qeu` + space → `Que ` with next-word suggestions
+  `tal` / `haces` (`docs/screenshots/device-ime-autocorrect.png`).
+- Double-space period: `Ok` + two fast spaces → `Ok. ` with auto-capitalization
+  for the next sentence (`docs/screenshots/device-ime-double-space.png`).
+- Glide typing: synthetic straight swipe across the top row (`t` → `p`) commits
+  `Tipo ` through the real glide detector/decoder/commit path
+  (`docs/screenshots/device-ime-glide.png`); arbitrary curved finger strokes
+  remain covered only by host tests.
+- Haptics: key presses produce real `feedbackd` monotone vibration requests
+  (9–12 ms) from the Wristboard process; subjective feel is not remotely
+  checkable.
+- Microphone chip: shows the `Voice input isn't available` placeholder toast
+  (`docs/screenshots/device-ime-mic-toast.png`).
+- Second third-party app: **Mensajes** (`com.samsung.message`) new-message
+  recipient field hosts Wristboard full-screen with the send action arrow;
+  typed `Hola` commits into the field without sending
+  (`docs/screenshots/device-ime-messages.png`).
 
-Built and covered by host tests/previews, **not yet re-verified on the watch**
-after the last fixes:
+Not verified on hardware / known limitations:
 
-- Number-only/PIN layout and password-mode rendering in a real host field.
-- Glide typing with a finger on the glass (decoder and trail are host-tested;
-  the synthetic swipe injector cannot draw arbitrary paths).
-- Haptic feel, microphone placeholder toast, double-space period and autocorrect
-  timing (the 330 ms double-space window is shorter than the tap injection
-  latency used for testing).
-- Other third-party Tizen apps besides Wristrix.
+- Number-only/PIN and password-mode fields in a real host app were not
+  exercised on the device (owner's call; covered by host tests and previews).
+- Arbitrary curved glide paths with a real finger on glass (only straight
+  synthetic swipes were injected on the watch).
+- Subjective haptic feel (system vibration calls were confirmed in logs).
 
 Known quirk: on this firmware the stock **IME Selector**'s radio button moves to
 Wristboard visually but ISF keeps using Samsung; opening **Wristboard Lab** once
