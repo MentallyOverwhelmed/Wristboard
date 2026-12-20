@@ -891,6 +891,13 @@ void KeyboardController::commit_action() {
   if (!editor_) return;
   if (page_ == Page::Letters) maybe_autocorrect_word(false);
   editor_->send_enter();
+  // The plain check/Done action confirms the field, so dismiss the keyboard
+  // like Gboard's check key. Other return-key icons (send/go/next/…) leave
+  // the keyboard up for the host-driven flow.
+  if (page_ == Page::Pin || return_key_ == ReturnKey::Default ||
+      return_key_ == ReturnKey::Done) {
+    editor_->hide();
+  }
   if (shift_ != ShiftState::Caps) shift_ = ShiftState::Auto;
   last_shift_canceled_auto_ = false;
   last_space_ms_ = -10000.0;

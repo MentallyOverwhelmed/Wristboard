@@ -25,7 +25,7 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
   the full toolbar; typing restores suggestions.
 - Key preview popups, long-press accent/symbol popups, haptics, glide trail,
   toasts, language and settings overlays, password-mode suppression.
-- Host test suite (635 checks), 18-state PNG preview generator with contact
+- Host test suite (639 checks), 18-state PNG preview generator with contact
   sheet, Tizen cross-build script, sdb install script and local CI with TPK
   content/secret checks.
 - Documentation: `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`,
@@ -48,9 +48,16 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
   and the manual Shift state were conflated. Shift now has distinct Auto /
   Off / On / Caps states: the first tap cancels auto-capitalization to
   lowercase, the next tap enables one-shot uppercase, and double-tap still
-  enters Caps Lock. Covered by host unit tests (635 checks) and verified on
+  enters Caps Lock. Covered by host unit tests (639 checks) and verified on
   the watch in Wristboard Lab (lowercase `a`, then one-shot uppercase `S`,
   then Caps Lock).
+- **Check action left the keyboard open**: tapping the blue check button on a
+  Default/Done return-key field (Wristrix sign-in) sent Return but did not
+  dismiss the full-screen IME. `KeyboardController::commit_action()` now calls
+  `editor_->hide()` for the check/Done action and the PIN check key; Send and
+  arrow actions still leave the keyboard up. Covered by host tests and verified
+  on the watch (`ime_request_hide -> 0`, `ime_app_hide_cb`, Continue button
+  revealed; `docs/screenshots/device-ime-check-closed.png`).
 
 ### Verified on the watch
 
@@ -59,7 +66,9 @@ refer to the physical Gear S3 Frontier (SM-R760, Tizen 4.0.0) unless stated.
   com.wristboard.tizen` via Wristboard Lab), appears full-screen in Wristrix,
   commits text, accepts suggestions, replaces existing words, deletes single
   and repeated characters, switches to symbols and emoji pages, inserts colour
-  emoji, and hides via `ime_request_hide -> 0`.
+  emoji, and hides via `ime_request_hide -> 0` (chevron) or the blue check
+  action (`ime_request_hide -> 0` + `ime_app_hide_cb`, revealing the Wristrix
+  Continue button; `docs/screenshots/device-ime-check-closed.png`).
 - Spanish autocorrect (`qeu` + space → `Que ` with next-word suggestions),
   double-space period (`Ok` + two fast spaces → `Ok. ` plus next-sentence
   auto-capitalization), and synthetic straight-line glide typing (`t` → `p`

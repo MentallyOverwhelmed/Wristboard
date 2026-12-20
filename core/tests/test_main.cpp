@@ -736,8 +736,10 @@ void test_controller_pages() {
   tap_kind(kb, KeyKind::PinBackspace, t);
   CHECK_STR(ed.text, "123");
   int enters_before = ed.enters;
+  int hidden_before = ed.hidden;
   tap_kind(kb, KeyKind::PinDone, t + 70.0);
   CHECK_EQ(ed.enters, enters_before + 1);
+  CHECK_EQ(ed.hidden, hidden_before + 1);
   kb.set_input_mode(InputMode::Text);
   CHECK(kb.page() == Page::Letters);
 }
@@ -924,8 +926,19 @@ void test_controller_glide_and_toolbar() {
   kb.reset_context();
   kb.set_return_key(ReturnKey::Send);
   CHECK(kb.return_key() == ReturnKey::Send);
+  int hidden_send = ed.hidden;
   tap_kind(kb, KeyKind::ToolbarAction, 4000.0);
   CHECK_STR(ed.text, "the\n");
+  CHECK_EQ(ed.hidden, hidden_send);
+  // The default/Done check action also dismisses the keyboard after enter.
+  ed.text = "ok";
+  kb.set_return_key(ReturnKey::Default);
+  kb.reset_context();
+  int enters_check = ed.enters;
+  int hidden_check = ed.hidden;
+  tap_kind(kb, KeyKind::ToolbarAction, 4500.0);
+  CHECK_EQ(ed.enters, enters_check + 1);
+  CHECK_EQ(ed.hidden, hidden_check + 1);
 }
 
 void test_overlays() {

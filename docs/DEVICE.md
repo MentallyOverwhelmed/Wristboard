@@ -9,7 +9,7 @@ Where something is still unverified it is marked as such.
 On the development machine:
 
 ```bash
-./scripts/test.sh          # host unit tests (635 checks)
+./scripts/test.sh          # host unit tests (639 checks)
 ./scripts/preview.sh       # 18 PNG previews + contact sheet
 ./scripts/build.sh         # cross build + signed TPK
 ~/tools/tizen-sdk/tools/sdb connect <watch-ip>:26101
@@ -76,6 +76,11 @@ Tested in **Wristrix** (`com.wristrix.tizen`, "Sign in" field),
   single and repeated characters in the field.
 - Hiding the keyboard with the chevron calls `ime_request_hide -> 0` and the
   system reports `ime_app_hide_cb`; focus returns to Wristrix.
+- **Check action**: on the Wristrix sign-in field (`return_key=0`, blue check
+  icon), tapping the check button sends Return and calls
+  `ime_request_hide -> 0`; the system reports `ime_app_hide_cb` and reveals
+  the Continue button (`docs/screenshots/device-ime-check-closed.png`).
+  Send and arrow return-key actions leave the keyboard open.
 - `?123` switches to the symbols page, `ABC` returns; the emoji page renders
   real colour emoji (glyphs from `/usr/share/fallback_fonts/BreezeColorEmoji.ttf`)
   and tapping one commits it to the app (`device-ime-emoji.png`).
@@ -133,6 +138,12 @@ Tested in **Wristrix** (`com.wristrix.tizen`, "Sign in" field),
   shift were conflated. Shift now has distinct Auto / Off / On / Caps states;
   verified on the watch in Wristboard Lab (first tap lowercase `a`, second tap
   one-shot uppercase `S`, double-tap Caps Lock).
+- **Check action did not dismiss the keyboard**: tapping the blue check button
+  on a Default/Done field (observed in Wristrix sign-in) sent Return but left
+  the full-screen IME covering the app. `KeyboardController::commit_action()`
+  now calls `editor_->hide()` for Default/Done and the PIN check key; Send and
+  arrow actions keep their previous behavior. Verified on the watch
+  (`ime_request_hide -> 0`, `ime_app_hide_cb`).
 
 ## IME bridge notes
 

@@ -76,6 +76,11 @@ the shells only translate between Tizen APIs and the core's interfaces.
   Tapping the chevron then sets `tools_override_` (reveals the full toolbar
   without hiding the keyboard); tapping it again hides the keyboard. Any text
   change resets `tools_override_` through `after_change()`.
+- **Action key**: the blue toolbar action button (and the PIN done key) runs
+  `commit_action()`: autocorrect a pending word, call `editor_->send_enter()`,
+  and for `ReturnKey::Default` / `Done` (or the PIN page) call
+  `editor_->hide()` so the check button dismisses the keyboard. Send/Go/
+  Search/etc. leave it open.
 - **External text changes**: `external_text_changed()` re-runs `after_change()`
   without modifying the buffer. The IME calls it after seeding text from the
   host's surrounding-text callback, so focusing an existing word immediately
@@ -213,7 +218,7 @@ pushes the newest TPK to `/opt/usr/home/owner/apps_rw/tmp/`, installs with
 
 ## Tests and previews
 
-- `core/tests/test_main.cpp` (635 checks): UTF-8 helpers, emoji tables, layout
+- `core/tests/test_main.cpp` (639 checks): UTF-8 helpers, emoji tables, layout
   geometry and circle containment, dictionaries (suggestions, autocorrect,
   bigrams, Spanish accents), glide decoding/gating, settings round-trip,
   controller typing/autocorrect/editing/shift/backspace repeat, Spanish accent

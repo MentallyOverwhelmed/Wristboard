@@ -71,8 +71,10 @@ Verified on the physical watch:
   suggestion, existing-text seeding on focus (`H` → suggestions `ha`, `hay`),
   word replacement in the app field with the trailing space preserved, single and
   repeated Backspace committed to the app, `?123` symbols page, emoji page with
-  colour emoji rendered from the device font, emoji committed to the app, and
-  hiding the keyboard with the chevron (`ime_request_hide -> 0`).
+  colour emoji rendered from the device font, emoji committed to the app,
+  hiding the keyboard with the chevron (`ime_request_hide -> 0`), and
+  dismissing it with the blue check/Done action (`ime_request_hide -> 0`,
+  `ime_app_hide_cb`, `docs/screenshots/device-ime-check-closed.png`).
 - Opening Wristboard Lab switches the active keyboard from Samsung to Wristboard
   (`activate IME: active is now com.wristboard.tizen`).
 - Lab on-device: idle, typing, chevron toggle, emoji picker and colour emoji in
@@ -141,7 +143,7 @@ Requirements: Linux, `g++` (C++17), `pkg-config`, cairo and freetype development
 packages. Pillow (`python3-pil`) is optional for the preview contact sheet.
 
 ```bash
-./scripts/test.sh      # build + run core unit tests (635 checks)
+./scripts/test.sh      # build + run core unit tests (639 checks)
 ./scripts/preview.sh   # render 18 host PNG previews into build/preview/
 ./scripts/local-ci.sh  # syntax + tests + previews + Tizen build + TPK checks
 ```
@@ -204,7 +206,9 @@ are in [`docs/DEVICE.md`](docs/DEVICE.md).
   Typing any letter restores the suggestion cards.
 - **Toolbar**: chevron (reveal tools while suggestions show, otherwise hide),
   emoji picker, `?123` / `ABC` page toggle, microphone chip (shows
-  "Voice input isn't available"), blue action button (enter/done/go/…).
+  "Voice input isn't available"), blue action button (enter/done/go/…). The
+  check/Done action sends the return key and closes the keyboard; Send and
+  arrow actions leave it open.
 - **Space**: tap inserts a space (with autocorrect and next-word learning);
   double-tap within 330 ms inserts `. `; long-press opens the language picker
   (English / Español).

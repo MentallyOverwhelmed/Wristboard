@@ -41,7 +41,7 @@ More detail: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/DEVICE.md`.
 ## Build / test commands
 
 ```bash
-./scripts/test.sh        # host unit tests (expects: 635 checks, 0 failures)
+./scripts/test.sh        # host unit tests (expects: 639 checks, 0 failures)
 ./scripts/preview.sh     # 18 PNG previews -> build/preview/ (+ contact sheet)
 ./scripts/build.sh       # Tizen cross build + signed TPK (needs full SDK)
 ./scripts/install.sh     # install TPK on connected watch via sdb + pkgcmd
