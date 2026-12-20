@@ -1,0 +1,36 @@
+# Host build output (unit tests binary, preview tool, PNG previews)
+/build/
+
+# Tizen CLI staging, compiled objects and packaged TPKs
+/tizen-app/build/
+*.tpk
+*.o
+*.a
+*.wgt
+
+# Signing material, certificates and secrets are never committed
+*.pem
+*.p12
+*.pfx
+*.key
+*.jks
+*.keystore
+author-signature.xml
+signature*.xml
+profiles.xml
+
+# Runtime data / device dumps
+settings.conf
+*.db
+*.db-journal
+*.log
+
+# Colour emoji fonts are supplied by the device and never bundled
+Emoji.ttf
+*ColorEmoji*.ttf
+SECEmoji*.ttf
+
+# Editor / OS noise
+.DS_Store
+*~
+*.swp

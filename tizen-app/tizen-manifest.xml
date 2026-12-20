@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns="http://tizen.org/ns/packages" api-version="4.0" package="com.wristboard.tizen" version="0.1.0">
+    <profile name="wearable"/>
+    <!-- System keyboard (input method): listed in Settings > Input method. -->
+    <ui-application appid="com.wristboard.tizen" exec="wristboard-ime" type="capp" multiple="false" taskmanage="false" nodisplay="true">
+        <category name="http://tizen.org/category/ime"/>
+        <icon>wristboard.png</icon>
+        <label>Wristboard Keyboard</label>
+    </ui-application>
+    <!-- Standalone demo app exercising the same keyboard core. -->
+    <ui-application appid="com.wristboard.tizen.lab" exec="wristboard-lab" type="capp" multiple="false" taskmanage="true" nodisplay="false">
+        <icon>wristboard.png</icon>
+        <label>Wristboard Lab</label>
+    </ui-application>
+    <privileges>
+        <privilege>http://tizen.org/privilege/ime</privilege>
+        <privilege>http://tizen.org/privilege/imemanager</privilege>
+        <privilege>http://tizen.org/privilege/haptic</privilege>
+    </privileges>
+</manifest>
